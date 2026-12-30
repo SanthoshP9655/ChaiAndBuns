@@ -1,0 +1,12 @@
+<nav class="d-flex flex-column">
+  <a href="{% url 'dashboard:overview' %}" class="dash-nav-link {% if active_tab == 'overview' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+  <a href="{% url 'dashboard:orders' %}" class="dash-nav-link {% if active_tab == 'orders' %}active{% endif %}"><i class="fa-solid fa-receipt"></i> Orders</a>
+  <a href="{% url 'dashboard:products' %}" class="dash-nav-link {% if active_tab == 'products' %}active{% endif %}"><i class="fa-solid fa-burger"></i> Products</a>
+  <a href="{% url 'dashboard:categories' %}" class="dash-nav-link {% if active_tab == 'categories' %}active{% endif %}"><i class="fa-solid fa-layer-group"></i> Categories</a>
+  <a href="{% url 'dashboard:coupons' %}" class="dash-nav-link {% if active_tab == 'coupons' %}active{% endif %}"><i class="fa-solid fa-ticket"></i> Coupons</a>
+  <a href="{% url 'dashboard:customers' %}" class="dash-nav-link {% if active_tab == 'customers' %}active{% endif %}"><i class="fa-solid fa-users"></i> Customers</a>
+  <a href="{% url 'dashboard:messages' %}" class="dash-nav-link {% if active_tab == 'messages' %}active{% endif %}"><i class="fa-solid fa-envelope"></i> Messages</a>
+  <hr class="border-light opacity-25 my-3">
+  <a href="{% url 'admin:index' %}" class="dash-nav-link"><i class="fa-solid fa-screwdriver-wrench"></i> Django Admin</a>
+</nav>
+

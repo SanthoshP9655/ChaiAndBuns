@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Edit Address — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="card-cb p-4 mx-auto" style="max-width:560px;">
+    <h3 class="mb-3">Edit Address</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-6">{{ form.label.label_tag }}{{ form.label }}</div>
+        <div class="col-6">{{ form.phone.label_tag }}{{ form.phone }}</div>
+        <div class="col-12">{{ form.full_name.label_tag }}{{ form.full_name }}</div>
+        <div class="col-12">{{ form.street_address.label_tag }}{{ form.street_address }}</div>
+        <div class="col-12">{{ form.landmark.label_tag }}{{ form.landmark }}</div>
+        <div class="col-6">{{ form.city.label_tag }}{{ form.city }}</div>
+        <div class="col-6">{{ form.pincode.label_tag }}{{ form.pincode }}</div>
+        <div class="col-12"><div class="form-check">{{ form.is_default }} <label class="form-check-label small">Set as default address</label></div></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-cb-primary">Update Address</button>
+        <a href="{% url 'accounts:addresses' %}" class="btn btn-cb-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

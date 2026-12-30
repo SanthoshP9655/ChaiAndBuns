@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<section class="py-5 bg-cream border-bottom border-cb">
+  <div class="container text-center">
+    <span class="section-eyebrow">We're Here For You</span>
+    <h1 class="section-title">Contact CHAI &amp; BUNS</h1>
+    <p class="text-cb-muted mb-0">Questions about your order, bulk office chai catering, or feedback? Reach out anytime.</p>
+  </div>
+</section>
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card-cb p-4 h-100">
+        <h4 class="mb-3">Café Details</h4>
+        <p><i class="fa-solid fa-location-dot text-orange me-2"></i><strong>Address:</strong> 100 Feet Road, Indiranagar, Bengaluru 560038</p>
+        <p><i class="fa-solid fa-phone text-orange me-2"></i><strong>Phone:</strong> +91 98765 43210</p>
+        <p><i class="fa-solid fa-envelope text-orange me-2"></i><strong>Email:</strong> hello@chaiandbuns.local</p>
+        <p><i class="fa-solid fa-clock text-orange me-2"></i><strong>Hours:</strong> Daily 7:00 AM – 11:00 PM IST</p>
+        <div class="p-3 bg-cream rounded-3 mt-4">
+          <h6 class="fw-bold mb-1"><i class="fa-solid fa-mug-hot text-orange me-1"></i>Corporate Tea Plans</h6>
+          <p class="small text-cb-muted mb-0">Daily evening tea &amp; samosa boxes delivered fresh to offices within 5 km.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card-cb p-4 p-md-5">
+        <h4 class="mb-3">Write To Us</h4>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+            <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+            <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+            <div class="col-md-6">{{ form.subject.label_tag }}{{ form.subject }}{{ form.subject.errors }}</div>
+            <div class="col-12">{{ form.message.label_tag }}{{ form.message }}{{ form.message.errors }}</div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-cb-primary px-4"><i class="fa-solid fa-paper-plane me-2"></i>Send Message</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

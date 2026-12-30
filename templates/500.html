@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Server Error — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center my-4">
+  <div class="empty-state-icon"><i class="fa-solid fa-fire-burner"></i></div>
+  <h1 class="display-3 fw-bold text-orange">500</h1>
+  <h3 class="mb-2">Our kitchen hit a tiny snag!</h3>
+  <p class="text-cb-muted mb-4 mx-auto" style="max-width:460px;">Something went wrong on our end. Please refresh in a moment or head back home.</p>
+  <a href="{% url 'core:home' %}" class="btn btn-cb-primary">Return Home</a>
+</div>
+{% endblock %}
+

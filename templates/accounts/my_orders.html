@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><span class="section-eyebrow">Order History</span><h1 class="section-title mb-0">My Orders</h1></div>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary btn-sm">Order Again</a>
+  </div>
+  {% for o in orders %}
+  <div class="card-cb p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h5 class="mb-0 fw-bold">{{ o.order_number }}</h5>
+        <small class="text-cb-muted">{{ o.created_at|date:"d M Y, h:i A" }} &bull; {{ o.get_fulfillment_type_display }} &bull; {{ o.get_payment_method_display }}</small>
+      </div>
+      <div class="text-end">
+        <span class="badge {% if o.status == 'completed' %}bg-success{% elif o.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill px-3 py-2">{{ o.get_status_display }}</span>
+        <div class="fw-bold fs-5 text-orange mt-1">{{ CURRENCY }}{{ o.total_amount|floatformat:2 }}</div>
+      </div>
+    </div>
+    <div class="small text-cb-muted mb-3">
+      {% for item in o.items.all %}
+        {{ item.quantity }}× {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'orders:track_detail' o.order_number %}" class="btn btn-cb-outline btn-sm"><i class="fa-solid fa-location-crosshairs me-1"></i>Track Order</a>
+      <form method="post" action="{% url 'accounts:reorder' o.order_number %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-cb-primary btn-sm"><i class="fa-solid fa-rotate-right me-1"></i>Reorder</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card-cb p-5 text-center">
+    <div class="empty-state-icon mx-auto"><i class="fa-solid fa-box-open"></i></div>
+    <h4>No orders yet!</h4>
+    <p class="text-cb-muted mb-3">Explore our menu and place your first order.</p>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary">Browse Menu</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

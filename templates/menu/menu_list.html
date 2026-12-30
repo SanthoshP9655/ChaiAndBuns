@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Menu — {{ STORE_NAME }}{% endblock %}
+{% block meta_description %}Browse CHAI & BUNS full menu: Indian masala chai, filter coffee, cold coffee, samosas, puffs, fries, juicy burgers and value combos.{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-cream border-bottom border-cb">
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6">
+        <span class="section-eyebrow">Freshly Prepared</span>
+        <h1 class="section-title mb-0">{% if active_category %}{{ active_category.name }}{% else %}Our Full Menu{% endif %}</h1>
+        {% if active_category %}<p class="text-cb-muted small mb-0">{{ active_category.description }}</p>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <form method="get" class="d-flex gap-2">
+          {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+          {% if food_type %}<input type="hidden" name="food_type" value="{{ food_type }}">{% endif %}
+          <div class="input-group shadow-cb rounded-pill overflow-hidden bg-white">
+            <span class="input-group-text bg-white border-0 ps-3"><i class="fa-solid fa-magnifying-glass text-cb-muted"></i></span>
+            <input type="text" name="q" value="{{ query }}" class="form-control border-0 shadow-none" placeholder="Search masala tea, burger, samosa...">
+            <button class="btn btn-cb-primary rounded-pill m-1 px-4" type="submit">Search</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="d-flex gap-2 overflow-auto pb-1 pt-4">
+      <a href="{% url 'menu:menu_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="filter-pill {% if not active_category %}active{% endif %}">
+        <i class="fa-solid fa-border-all"></i> All Items
+      </a>
+      {% for cat in categories %}
+      <a href="{% url 'menu:menu_list' %}?category={{ cat.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if food_type %}&food_type={{ food_type }}{% endif %}"
+         class="filter-pill {% if active_category.id == cat.id %}active{% endif %}">
+        {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  <!-- Secondary Filter & Sort Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}food_type=veg" class="btn btn-sm {% if food_type == 'veg' %}btn-success{% else %}btn-cb-outline{% endif %} rounded-pill">
+        <span class="food-dot veg me-1" style="vertical-align:middle;width:13px;height:13px;"></span> Veg
+      </a>
+      <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}food_type=egg" class="btn btn-sm {% if food_type == 'egg' %}btn-warning{% else %}btn-cb-outline{% endif %} rounded-pill">
+        <span class="food-dot egg me-1" style="vertical-align:middle;width:13px;height:13px;"></span> Egg
+      </a>
+      <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}food_type=non_veg" class="btn btn-sm {% if food_type == 'non_veg' %}btn-danger{% else %}btn-cb-outline{% endif %} rounded-pill">
+        <span class="food-dot non_veg me-1" style="vertical-align:middle;width:13px;height:13px;"></span> Non-Veg
+      </a>
+      <a href="?{% if active_category %}category={{ active_category.slug }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}bestseller=1" class="btn btn-sm {% if only_bestseller == '1' %}btn-cb-dark{% else %}btn-cb-outline{% endif %} rounded-pill">
+        <i class="fa-solid fa-fire text-warning me-1"></i> Bestsellers
+      </a>
+      {% if query or food_type or only_bestseller or active_category %}
+      <a href="{% url 'menu:menu_list' %}" class="btn btn-sm btn-link text-danger text-decoration-none">Clear Filters</a>
+      {% endif %}
+    </div>
+
+    <form method="get" class="d-flex align-items-center gap-2">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      {% if food_type %}<input type="hidden" name="food_type" value="{{ food_type }}">{% endif %}
+      {% if only_bestseller %}<input type="hidden" name="bestseller" value="{{ only_bestseller }}">{% endif %}
+      <label class="small text-cb-muted fw-semibold mb-0">Sort:</label>
+      <select name="sort" class="form-select form-select-sm w-auto rounded-pill" onchange="this.form.submit()">
+        <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Featured</option>
+        <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Top Rated</option>
+        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+      </select>
+    </form>
+  </div>
+
+  <!-- Product Grid -->
+  {% if page_obj.object_list %}
+  <div class="row g-3 g-md-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+    {% for product in page_obj %}
+    <div class="col">{% include 'includes/product_card.html' with product=product %}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-5" aria-label="Menu pagination">
+    <ul class="pagination justify-content-center gap-2">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link rounded-pill border-cb text-espresso" href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}{% if food_type %}&food_type={{ food_type }}{% endif %}&sort={{ sort_by }}">Previous</a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+      <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+        <a class="page-link rounded-pill {% if page_obj.number == num %}bg-orange border-0 text-white{% else %}border-cb text-espresso{% endif %}" href="?page={{ num }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}{% if food_type %}&food_type={{ food_type }}{% endif %}&sort={{ sort_by }}">{{ num }}</a>
+      </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link rounded-pill border-cb text-espresso" href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}{% if food_type %}&food_type={{ food_type }}{% endif %}&sort={{ sort_by }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="text-center py-5">
+    <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <h4>No matching items found</h4>
+    <p class="text-cb-muted mb-3">Try a different keyword or clear your filters to browse the full menu.</p>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary">Show Full Menu</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+

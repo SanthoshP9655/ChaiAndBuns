@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="card-cb p-4 p-md-5 mx-auto" style="max-width:540px;">
+    <div class="text-center mb-4">
+      <span class="brand-mark mx-auto mb-3"><i class="fa-solid fa-user-plus"></i></span>
+      <h2 class="fw-bold mb-1">Join CHAI &amp; BUNS</h2>
+      <p class="small text-cb-muted mb-0">Save addresses, earn exclusive coupons, and reorder in 1 click.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">{{ form.first_name.label_tag }}{{ form.first_name }}<div class="text-danger small">{{ form.first_name.errors }}</div></div>
+        <div class="col-md-6">{{ form.last_name.label_tag }}{{ form.last_name }}<div class="text-danger small">{{ form.last_name.errors }}</div></div>
+        <div class="col-12">{{ form.username.label_tag }}{{ form.username }}<div class="text-danger small">{{ form.username.errors }}</div></div>
+        <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}<div class="text-danger small">{{ form.email.errors }}</div></div>
+        <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}<div class="text-danger small">{{ form.phone.errors }}</div></div>
+        <div class="col-md-6">{{ form.password1.label_tag }}{{ form.password1 }}<div class="text-danger small">{{ form.password1.errors }}</div></div>
+        <div class="col-md-6">{{ form.password2.label_tag }}{{ form.password2 }}<div class="text-danger small">{{ form.password2.errors }}</div></div>
+      </div>
+      <button type="submit" class="btn btn-cb-primary w-100 btn-lg mt-4 mb-3">Create My Account</button>
+    </form>
+    <p class="text-center small text-cb-muted mb-0">Already have an account? <a href="{% url 'accounts:login' %}" class="text-orange fw-bold">Login</a></p>
+  </div>
+</div>
+{% endblock %}
+

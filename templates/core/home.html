@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}CHAI &amp; BUNS — Fresh Sips. Juicy Bites. Happy Moments.{% endblock %}
+
+{% block content %}
+<!-- ================= HERO SECTION ================= -->
+<section class="cb-hero">
+  <img src="{% static 'images/hero-banner.jpg' %}" alt="Steaming masala chai, juicy burger and golden fries" class="cb-hero-bg">
+  <div class="cb-hero-overlay"></div>
+  <div class="container cb-hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="cb-hero-kicker">
+          <i class="fa-solid fa-sparkles"></i> Freshly Brewed &amp; Grilled Every Hour
+        </div>
+        <h1>Fresh Sips.<br><span>Juicy Bites.</span><br>Happy Moments.</h1>
+        <p class="lead mb-4">From steaming kulhad masala chai and frothy filter coffee to crispy samosas and double-cheese brioche burgers — delivered hot in minutes.</p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary btn-lg px-4">
+            <i class="fa-solid fa-utensils me-2"></i>Explore Menu
+          </a>
+          <a href="{% url 'menu:menu_list' %}?bestseller=1" class="btn btn-cb-outline-light btn-lg px-4">
+            Order Now <i class="fa-solid fa-arrow-right ms-2"></i>
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-3">
+          <div class="hero-stat-pill">
+            <div class="fw-bold fs-5 text-gold">4.9 <i class="fa-solid fa-star small"></i></div>
+            <div class="small opacity-75">Customer Rating</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="fw-bold fs-5 text-gold">15–25 min</div>
+            <div class="small opacity-75">Fresh Express Delivery</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="fw-bold fs-5 text-gold">Starting ₹15</div>
+            <div class="small opacity-75">Student-Friendly Prices</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURED CATEGORIES ================= -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">What Are You Craving?</span>
+        <h2 class="section-title mb-0">Explore Categories</h2>
+      </div>
+      <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-outline btn-sm">View All Menu <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-5">
+      {% for cat in categories %}
+      <div class="col">
+        <a href="{% url 'menu:menu_list' %}?category={{ cat.slug }}" class="category-card h-100">
+          {% if cat.image %}
+          <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="category-card-img" loading="lazy">
+          {% else %}
+          <div class="category-card-img product-placeholder"><i class="fa-solid fa-mug-hot"></i></div>
+          {% endif %}
+          <div class="category-card-body">
+            <h6 class="fw-bold mb-1">{{ cat.name }}</h6>
+            <span class="small text-orange fw-semibold">Order Now <i class="fa-solid fa-angle-right"></i></span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= BESTSELLING PRODUCTS ================= -->
+<section class="py-5 bg-cream">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">Crowd Favorites</span>
+        <h2 class="section-title mb-0">Best-Selling Sips &amp; Bites</h2>
+      </div>
+      <a href="{% url 'menu:menu_list' %}?bestseller=1" class="btn btn-cb-dark btn-sm">See All Bestsellers</a>
+    </div>
+    <div class="row g-3 g-md-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      {% for product in bestsellers %}
+      <div class="col">{% include 'includes/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= TODAY'S OFFERS ================= -->
+{% if offers %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-eyebrow">Limited Time Steals</span>
+      <h2 class="section-title">Today's Offers &amp; Coupons</h2>
+      <p class="text-cb-muted mb-0">Click any coupon code to copy and apply at checkout.</p>
+    </div>
+    <div class="row g-4">
+      {% for coupon in offers %}
+      <div class="col-md-4">
+        <div class="offer-card {% if forloop.counter == 2 %}warm{% endif %}">
+          <div class="small fw-bold text-uppercase opacity-75 mb-2"><i class="fa-solid fa-tag me-1"></i>Active Coupon</div>
+          <h4 class="text-white mb-2">
+            {% if coupon.discount_type == 'percentage' %}{{ coupon.discount_value|floatformat:0 }}% OFF{% else %}FLAT {{ CURRENCY }}{{ coupon.discount_value|floatformat:0 }} OFF{% endif %}
+          </h4>
+          <p class="small opacity-90 mb-3">{{ coupon.description }}</p>
+          <span class="offer-code js-copy-coupon" data-code="{{ coupon.code }}" title="Click to copy">
+            {{ coupon.code }} <i class="fa-regular fa-copy ms-1"></i>
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ================= COMBO MEALS ================= -->
+{% if combos %}
+<section class="py-5 bg-cream">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">Save More Together</span>
+        <h2 class="section-title mb-0">Value Combo Meals</h2>
+      </div>
+      <a href="{% url 'menu:menu_list' %}?category=combos" class="btn btn-cb-primary btn-sm">Explore Combos</a>
+    </div>
+    <div class="row g-3 g-md-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      {% for product in combos %}
+      <div class="col">{% include 'includes/product_card.html' with product=product %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ================= WHY CHOOSE US ================= -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Our Promise</span>
+      <h2 class="section-title">Why Choose CHAI &amp; BUNS?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box text-center">
+          <div class="feature-icon mx-auto"><i class="fa-solid fa-leaf"></i></div>
+          <h5 class="fw-bold">Fresh Ingredients</h5>
+          <p class="small text-cb-muted mb-0">Whole Assam tea leaves, farm milk, hand-pounded spices, and toasted brioche buns daily.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box text-center">
+          <div class="feature-icon mx-auto"><i class="fa-solid fa-bolt"></i></div>
+          <h5 class="fw-bold">Super Fast Prep</h5>
+          <p class="small text-cb-muted mb-0">Your chai brews piping hot and burgers grill fresh to order in under 15 minutes.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box text-center">
+          <div class="feature-icon mx-auto"><i class="fa-solid fa-wallet"></i></div>
+          <h5 class="fw-bold">Pocket-Friendly</h5>
+          <p class="small text-cb-muted mb-0">Built for college students, office teams, and families — tea from ₹15, combos from ₹45.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box text-center">
+          <div class="feature-icon mx-auto"><i class="fa-solid fa-shield-halved"></i></div>
+          <h5 class="fw-bold">Hygienic Kitchen</h5>
+          <p class="small text-cb-muted mb-0">Spotless preparation stations, tamper-proof delivery packaging, and live order tracking.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CUSTOMER REVIEWS ================= -->
+{% if reviews %}
+<section class="py-5 bg-cream">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-eyebrow">Loved By Locals</span>
+      <h2 class="section-title">What Our Customers Say</h2>
+    </div>
+    <div class="row g-4">
+      {% for rev in reviews %}
+      <div class="col-md-6 col-lg-4">
+        <div class="review-card d-flex flex-column">
+          <div class="text-warning mb-2">
+            {% for i in "12345" %}
+              <i class="fa-{% if forloop.counter <= rev.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+            {% endfor %}
+          </div>
+          <p class="mb-3 flex-grow-1">"{{ rev.comment }}"</p>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top border-cb">
+            <div>
+              <strong class="small d-block">{{ rev.user.get_full_name|default:rev.user.username }}</strong>
+              <span class="small text-cb-muted">Ordered {{ rev.product.name }}</span>
+            </div>
+            <span class="badge bg-orange-soft text-orange rounded-pill">Verified</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ================= FOOD GALLERY ================= -->
+{% if gallery_products %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-eyebrow">Fresh Out Of The Kitchen</span>
+      <h2 class="section-title">Food Gallery</h2>
+    </div>
+    <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-6">
+      {% for p in gallery_products %}
+      <div class="col">
+        <a href="{{ p.get_absolute_url }}" class="d-block gallery-tile" title="{{ p.name }}">
+          <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ================= CONTACT SECTION ================= -->
+<section class="py-5 bg-cream" id="contact">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="section-eyebrow">Say Hello</span>
+        <h2 class="section-title">Catering, Bulk Tea Orders &amp; Feedback</h2>
+        <p class="text-cb-muted mb-4">Planning an office tea break, college fest, or birthday bash? Drop us a note and our team will craft a custom Chai &amp; Buns spread.</p>
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <span class="feature-icon mb-0" style="width:44px;height:44px;font-size:1rem;"><i class="fa-solid fa-location-dot"></i></span>
+            <div><strong>Our Café</strong><div class="small text-cb-muted">100 Feet Road, Indiranagar, Bengaluru 560038</div></div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="feature-icon mb-0" style="width:44px;height:44px;font-size:1rem;"><i class="fa-solid fa-phone"></i></span>
+            <div><strong>Call Us</strong><div class="small text-cb-muted">+91 98765 43210</div></div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="feature-icon mb-0" style="width:44px;height:44px;font-size:1rem;"><i class="fa-solid fa-clock"></i></span>
+            <div><strong>Open Hours</strong><div class="small text-cb-muted">Monday – Sunday, 7:00 AM to 11:00 PM</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="card-cb p-4 p-md-5">
+          <h4 class="mb-3">Send Us a Message</h4>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="contact_submit" value="1">
+            <div class="row g-3">
+              <div class="col-md-6">{{ contact_form.name.label_tag }}{{ contact_form.name }}</div>
+              <div class="col-md-6">{{ contact_form.email.label_tag }}{{ contact_form.email }}</div>
+              <div class="col-md-6">{{ contact_form.phone.label_tag }}{{ contact_form.phone }}</div>
+              <div class="col-md-6">{{ contact_form.subject.label_tag }}{{ contact_form.subject }}</div>
+              <div class="col-12">{{ contact_form.message.label_tag }}{{ contact_form.message }}</div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-cb-primary px-4"><i class="fa-solid fa-paper-plane me-2"></i>Send Message</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,162 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">Dashboard Overview</h2>
+    <small class="text-cb-muted">Live sales, orders &amp; café performance snapshot.</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard:product_add' %}" class="btn btn-cb-primary btn-sm"><i class="fa-solid fa-plus me-1"></i>Add Product</a>
+    <a href="{% url 'dashboard:orders' %}" class="btn btn-cb-dark btn-sm"><i class="fa-solid fa-receipt me-1"></i>Manage Orders</a>
+  </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-cb-muted fw-semibold">Total Revenue</span>
+        <span class="kpi-icon bg-orange-soft text-orange"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+      </div>
+      <h3 class="fw-800 mb-0">{{ CURRENCY }}{{ total_revenue|floatformat:0 }}</h3>
+      <small class="text-success fw-semibold">Today: {{ CURRENCY }}{{ todays_revenue|floatformat:0 }}</small>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-cb-muted fw-semibold">Total Orders</span>
+        <span class="kpi-icon bg-warning-subtle text-warning"><i class="fa-solid fa-bag-shopping"></i></span>
+      </div>
+      <h3 class="fw-800 mb-0">{{ total_orders }}</h3>
+      <small class="text-cb-muted">Today: <strong>{{ todays_orders }}</strong></small>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-cb-muted fw-semibold">Pending Orders</span>
+        <span class="kpi-icon bg-danger-subtle text-danger"><i class="fa-solid fa-clock"></i></span>
+      </div>
+      <h3 class="fw-800 mb-0">{{ pending_orders }}</h3>
+      <small class="text-cb-muted">Completed: <strong>{{ completed_orders }}</strong></small>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-cb-muted fw-semibold">Customers</span>
+        <span class="kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-users"></i></span>
+      </div>
+      <h3 class="fw-800 mb-0">{{ total_customers }}</h3>
+      <small class="text-cb-muted">Products: <strong>{{ total_products }}</strong> &bull; Inbox: <strong>{{ unread_messages }}</strong></small>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card-cb p-4 h-100">
+      <h5 class="fw-bold mb-3">7-Day Revenue Trend ({{ CURRENCY }})</h5>
+      <canvas id="revenueChart" height="120"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-cb p-4 h-100">
+      <h5 class="fw-bold mb-3">Best-Selling Items</h5>
+      <canvas id="topProductsChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="card-cb overflow-hidden">
+  <div class="p-3 p-md-4 border-bottom border-cb d-flex justify-content-between align-items-center">
+    <h5 class="fw-bold mb-0">Recent Orders</h5>
+    <a href="{% url 'dashboard:orders' %}" class="small text-orange fw-bold">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Order ID</th>
+          <th>Customer</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Payment</th>
+          <th>Total</th>
+          <th class="pe-3 text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td class="ps-3 fw-bold">{{ o.order_number }}</td>
+          <td>{{ o.full_name }}<br><span class="text-cb-muted">{{ o.phone }}</span></td>
+          <td>{{ o.get_fulfillment_type_display }}</td>
+          <td><span class="badge {% if o.status == 'completed' %}bg-success{% elif o.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %} rounded-pill">{{ o.get_status_display }}</span></td>
+          <td>{{ o.get_payment_status_display }}</td>
+          <td class="fw-bold">{{ CURRENCY }}{{ o.total_amount|floatformat:2 }}</td>
+          <td class="pe-3 text-end"><a href="{% url 'dashboard:order_detail' o.order_number %}" class="btn btn-sm btn-cb-outline py-0 px-2">Manage</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-cb-muted">No orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const labels = {{ chart_labels_json|safe }};
+const revenueData = {{ chart_revenue_json|safe }};
+const countsData = {{ chart_counts_json|safe }};
+const topNames = {{ top_names_json|safe }};
+const topQty = {{ top_qty_json|safe }};
+
+new Chart(document.getElementById('revenueChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: revenueData,
+      borderColor: '#F47B35',
+      backgroundColor: 'rgba(244, 123, 53, 0.14)',
+      fill: true,
+      tension: 0.35,
+      borderWidth: 3,
+      pointBackgroundColor: '#2B1D16',
+      pointRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+new Chart(document.getElementById('topProductsChart'), {
+  type: 'doughnut',
+  data: {
+    labels: topNames,
+    datasets: [{
+      data: topQty,
+      backgroundColor: ['#F47B35', '#FFC857', '#2B1D16', '#E85D04', '#9C6644', '#6C5B53'],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+  }
+});
+</script>
+{% endblock %}
+

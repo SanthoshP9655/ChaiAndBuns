@@ -1,0 +1,78 @@
+<div class="row g-4 p-2 p-md-3">
+  <div class="col-md-5">
+    <div class="rounded-4 overflow-hidden bg-cream" style="height:280px;">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-100 object-fit-cover">
+      {% else %}
+      <div class="product-placeholder"><i class="fa-solid fa-mug-hot"></i></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="food-dot {{ product.food_type }}"></span>
+      <span class="small fw-semibold text-cb-muted">{{ product.category.name }} &bull; {{ product.get_food_type_display }}</span>
+      {% if product.is_bestseller %}<span class="badge-bestseller">Bestseller</span>{% endif %}
+    </div>
+    <h4 class="fw-bold mb-1">{{ product.name }}</h4>
+    <p class="small text-cb-muted mb-3">{{ product.description|default:product.short_description }}</p>
+
+    {% if product.is_available %}
+    <form method="post" action="{% url 'cart:add' %}" class="js-custom-cart-form" data-base-price="{{ product.effective_price }}">
+      {% csrf_token %}
+      <input type="hidden" name="product_id" value="{{ product.id }}">
+
+      {% if size_options %}
+      <div class="mb-3">
+        <label class="form-label small fw-bold mb-2">Choose Size</label>
+        <div class="d-flex flex-wrap gap-2">
+          {% for opt in size_options %}
+          <label class="btn btn-cb-outline btn-sm py-1 px-3 d-flex align-items-center gap-1">
+            <input type="radio" class="form-check-input m-0" name="size" value="{{ opt.code }}" data-extra="{{ opt.extra }}" {% if forloop.first %}checked{% endif %}>
+            <span>{{ opt.label }}{% if opt.extra > 0 %} (+{{ CURRENCY }}{{ opt.extra|floatformat:0 }}){% endif %}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if add_ons %}
+      <div class="mb-3">
+        <label class="form-label small fw-bold mb-2">Add-ons (Optional)</label>
+        <div class="row g-2">
+          {% for addon in add_ons %}
+          <div class="col-6">
+            <label class="d-flex align-items-center justify-content-between border border-cb rounded-3 px-2 py-1 small" style="cursor:pointer;">
+              <span><input type="checkbox" class="form-check-input me-1" name="add_ons" value="{{ addon.id }}" data-price="{{ addon.price }}"> {{ addon.name }}</span>
+              <span class="text-orange fw-bold">+{{ CURRENCY }}{{ addon.price|floatformat:0 }}</span>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="mb-3">
+        <input type="text" name="special_instructions" class="form-control form-control-sm" placeholder="Special instructions (e.g., less sugar, extra spicy)">
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between gap-3 pt-2 border-top border-cb">
+        <div class="qty-control">
+          <button type="button" class="js-qty-btn" data-dir="down">−</button>
+          <input type="text" name="quantity" value="1" class="js-qty-input" readonly>
+          <button type="button" class="js-qty-btn" data-dir="up">+</button>
+        </div>
+        <button type="submit" class="btn btn-cb-primary flex-grow-1">
+          Add to Cart &bull; {{ CURRENCY }}<span class="js-calculated-price">{{ product.effective_price|floatformat:0 }}</span>
+        </button>
+      </div>
+    </form>
+    <div class="mt-2 text-end">
+      <a href="{{ product.get_absolute_url }}" class="small text-orange fw-semibold">View full page &amp; reviews <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    {% else %}
+    <div class="alert alert-secondary rounded-3">This item is currently sold out. Please check back soon!</div>
+    {% endif %}
+  </div>
+</div>
+

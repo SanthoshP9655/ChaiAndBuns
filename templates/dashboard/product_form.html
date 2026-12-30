@@ -1,0 +1,36 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">{{ title }}</h2>
+  <a href="{% url 'dashboard:products' %}" class="btn btn-cb-outline btn-sm">Back to Products</a>
+</div>
+<div class="card-cb p-4" style="max-width:860px;">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger small">{{ form.errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">{{ form.category.label_tag }}{{ form.category }}</div>
+      <div class="col-md-6">{{ form.name.label_tag }}{{ form.name }}</div>
+      <div class="col-12">{{ form.short_description.label_tag }}{{ form.short_description }}</div>
+      <div class="col-12">{{ form.description.label_tag }}{{ form.description }}</div>
+      <div class="col-md-4">{{ form.price.label_tag }}{{ form.price }}</div>
+      <div class="col-md-4">{{ form.discount_price.label_tag }}{{ form.discount_price }}</div>
+      <div class="col-md-4">{{ form.food_type.label_tag }}{{ form.food_type }}</div>
+      <div class="col-md-6">{{ form.image.label_tag }}{{ form.image }}</div>
+      <div class="col-md-6">{{ form.prep_time_minutes.label_tag }}{{ form.prep_time_minutes }}</div>
+      <div class="col-md-4"><div class="form-check mt-4">{{ form.has_sizes }} <label class="form-check-label">Enable Sizes</label></div></div>
+      <div class="col-md-4">{{ form.medium_extra_price.label_tag }}{{ form.medium_extra_price }}</div>
+      <div class="col-md-4">{{ form.large_extra_price.label_tag }}{{ form.large_extra_price }}</div>
+      <div class="col-12"><label class="form-label fw-semibold">Add-ons</label><div class="border border-cb rounded-3 p-3 bg-light">{{ form.add_ons }}</div></div>
+      <div class="col-12 d-flex flex-wrap gap-4">
+        <div class="form-check">{{ form.is_available }} <label class="form-check-label">Available</label></div>
+        <div class="form-check">{{ form.is_bestseller }} <label class="form-check-label">Bestseller</label></div>
+        <div class="form-check">{{ form.is_featured }} <label class="form-check-label">Featured</label></div>
+        <div class="form-check">{{ form.is_combo }} <label class="form-check-label">Combo Meal</label></div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-cb-primary mt-4 px-4">Save Product</button>
+  </form>
+</div>
+{% endblock %}
+

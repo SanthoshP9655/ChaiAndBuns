@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — {{ STORE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <span class="section-eyebrow">Almost Yours</span>
+      <h1 class="section-title mb-0">Shopping Cart</h1>
+    </div>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-outline btn-sm"><i class="fa-solid fa-plus me-1"></i>Add More Items</a>
+  </div>
+
+  {% if coupon_error %}
+  <div class="alert alert-warning rounded-3">{{ coupon_error }}</div>
+  {% endif %}
+
+  {% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if amount_for_free_delivery > 0 %}
+      <div class="card-cb p-3 mb-3 bg-cream border-0 d-flex align-items-center gap-3">
+        <i class="fa-solid fa-motorcycle text-orange fs-4"></i>
+        <div class="small">Add <strong>{{ CURRENCY }}{{ amount_for_free_delivery|floatformat:0 }}</strong> more to unlock <strong>FREE Delivery!</strong></div>
+      </div>
+      {% else %}
+      <div class="alert alert-success border-0 rounded-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i> Awesome! You've unlocked <strong>FREE Delivery</strong> on this order.
+      </div>
+      {% endif %}
+
+      <div class="card-cb overflow-hidden">
+        {% for item in items %}
+        <div class="p-3 p-md-4 border-bottom border-cb d-flex flex-column flex-sm-row gap-3 align-items-sm-center" id="cart-row-{{ item.id }}">
+          <a href="{{ item.product.get_absolute_url }}" class="rounded-3 overflow-hidden flex-shrink-0 bg-cream" style="width:92px;height:92px;">
+            {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-100 h-100 object-fit-cover">
+            {% else %}
+            <div class="product-placeholder fs-3"><i class="fa-solid fa-mug-hot"></i></div>
+            {% endif %}
+          </a>
+
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="food-dot {{ item.product.food_type }}"></span>
+              <h6 class="mb-0 fw-bold"><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h6>
+            </div>
+            {% if item.size %}
+            <div class="small text-cb-muted">Size: <strong>{{ item.size|title }}</strong></div>
+            {% endif %}
+            {% if item.add_ons_summary %}
+            <div class="small text-cb-muted">Add-ons: {{ item.add_ons_summary }}</div>
+            {% endif %}
+            {% if item.special_instructions %}
+            <div class="small text-orange"><i class="fa-regular fa-note-sticky me-1"></i>{{ item.special_instructions }}</div>
+            {% endif %}
+            <div class="small fw-semibold text-cb-muted mt-1">{{ CURRENCY }}{{ item.unit_price|floatformat:0 }} each</div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="qty-control">
+              <button type="button" class="js-cart-qty" data-item-id="{{ item.id }}" data-action="dec" data-url="{% url 'cart:update' item.id %}">−</button>
+              <span id="item-qty-{{ item.id }}">{{ item.quantity }}</span>
+              <button type="button" class="js-cart-qty" data-item-id="{{ item.id }}" data-action="inc" data-url="{% url 'cart:update' item.id %}">+</button>
+            </div>
+            <div class="fw-bold brand-font text-end" style="min-width:68px;">{{ CURRENCY }}<span id="item-total-{{ item.id }}">{{ item.line_total|floatformat:0 }}</span></div>
+            <form method="post" action="{% url 'cart:remove' item.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-link text-danger p-1" title="Remove item"><i class="fa-regular fa-trash-can"></i></button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card-cb p-4 sticky-top" style="top:92px;">
+        <h5 class="mb-3">Apply Coupon</h5>
+        {% if cart.coupon %}
+        <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 rounded-3 mb-3">
+          <span class="small fw-bold"><i class="fa-solid fa-tag me-1"></i>{{ cart.coupon.code }} applied</span>
+          <form method="post" action="{% url 'cart:remove_coupon' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
+          </form>
+        </div>
+        {% else %}
+        <form method="post" action="{% url 'cart:apply_coupon' %}" class="input-group mb-2">
+          {% csrf_token %}
+          <input type="text" name="code" class="form-control text-uppercase" placeholder="Enter code (e.g. WELCOME20)">
+          <button type="submit" class="btn btn-cb-dark">Apply</button>
+        </form>
+        {% if available_coupons %}
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for c in available_coupons %}
+          <span class="badge bg-cream text-espresso border border-cb js-copy-coupon" role="button" data-code="{{ c.code }}">{{ c.code }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <hr class="border-cb">
+        <h5 class="mb-3">Bill Summary</h5>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-cb-muted">Subtotal</span>
+          <strong>{{ CURRENCY }}<span id="summary-subtotal">{{ cart.subtotal|floatformat:2 }}</span></strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2 text-success">
+          <span>Coupon Discount</span>
+          <strong>− {{ CURRENCY }}<span id="summary-discount">{{ cart.discount_amount|floatformat:2 }}</span></strong>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-cb-muted">Delivery Fee</span>
+          <strong>{% if delivery_fee == 0 %}<span class="text-success">FREE</span>{% else %}{{ CURRENCY }}<span id="summary-delivery">{{ delivery_fee|floatformat:2 }}</span>{% endif %}</strong>
+        </div>
+        <hr class="border-cb">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <span class="fw-bold fs-5">Final Amount</span>
+          <span class="fw-800 fs-4 text-orange brand-font">{{ CURRENCY }}<span id="summary-total">{{ final_total|floatformat:2 }}</span></span>
+        </div>
+
+        <a href="{% url 'orders:checkout' %}" class="btn btn-cb-primary btn-lg w-100">
+          Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+        <p class="small text-cb-muted text-center mt-2 mb-0"><i class="fa-solid fa-shield-halved me-1"></i>All prices verified securely on server</p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card-cb p-5 text-center my-3">
+    <div class="empty-state-icon mx-auto"><i class="fa-solid fa-basket-shopping"></i></div>
+    <h3>Your cart is feeling lonely!</h3>
+    <p class="text-cb-muted mb-4">Add a piping hot masala chai, crispy samosa, or juicy cheese burger to get started.</p>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary btn-lg px-4">Explore Menu</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.js-cart-qty').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const fd = new FormData();
+    fd.append('action', btn.dataset.action);
+    const res = await fetch(btn.dataset.url, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': CB.getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' },
+      body: fd,
+    });
+    const data = await res.json();
+    if (!data.ok) return;
+    if (data.cart_count === 0) {
+      window.location.reload();
+      return;
+    }
+    CB.updateCartBadges(data.cart_count);
+    if (data.removed) {
+      document.getElementById(`cart-row-${btn.dataset.itemId}`)?.remove();
+    } else {
+      document.getElementById(`item-qty-${btn.dataset.itemId}`).textContent = data.item_qty;
+      document.getElementById(`item-total-${btn.dataset.itemId}`).textContent = parseFloat(data.line_total).toFixed(0);
+    }
+    document.getElementById('summary-subtotal').textContent = data.subtotal;
+    document.getElementById('summary-discount').textContent = data.discount;
+    const delEl = document.getElementById('summary-delivery');
+    if (delEl) delEl.textContent = data.delivery_fee;
+    document.getElementById('summary-total').textContent = data.total;
+  });
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Track Order — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="card-cb p-4 p-md-5 mx-auto" style="max-width:520px;">
+    <div class="text-center mb-4">
+      <div class="empty-state-icon mx-auto" style="width:72px;height:72px;font-size:1.8rem;"><i class="fa-solid fa-route"></i></div>
+      <h2 class="fw-bold">Track Your Order</h2>
+      <p class="text-cb-muted small mb-0">Enter your Order ID and the phone number or email used at checkout.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Order ID</label>
+        <input type="text" name="order_number" class="form-control text-uppercase" required placeholder="e.g., CB-261229-4F9A">
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Mobile Number or Email</label>
+        <input type="text" name="contact" class="form-control" required placeholder="9876543210 or you@example.com">
+      </div>
+      <button type="submit" class="btn btn-cb-primary w-100 btn-lg"><i class="fa-solid fa-magnifying-glass me-2"></i>Track Order</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

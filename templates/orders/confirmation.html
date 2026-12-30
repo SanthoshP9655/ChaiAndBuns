@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed — {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card-cb p-4 p-md-5 text-center mx-auto" style="max-width:740px;">
+    <div class="success-burst mx-auto mb-3"><i class="fa-solid fa-check"></i></div>
+    <span class="section-eyebrow">Woohoo! Order Received</span>
+    <h1 class="h2 fw-bold mb-2">Thank You, {{ order.full_name }}!</h1>
+    <p class="text-cb-muted mb-3">Our kitchen has received your order and is getting your fresh sips &amp; bites ready.</p>
+    <div class="d-inline-block bg-cream border border-cb rounded-pill px-4 py-2 mb-4">
+      Order ID: <strong class="text-orange fs-5">{{ order.order_number }}</strong>
+    </div>
+
+    <div class="row g-3 text-start bg-cream p-3 rounded-4 mb-4 small">
+      <div class="col-sm-6">
+        <div class="text-cb-muted">Fulfillment</div>
+        <strong>{{ order.get_fulfillment_type_display }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-cb-muted">Payment Method</div>
+        <strong>{{ order.get_payment_method_display }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-cb-muted">Contact</div>
+        <strong>{{ order.phone }} &bull; {{ order.email }}</strong>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-cb-muted">Address</div>
+        <strong>{{ order.address }}</strong>
+      </div>
+    </div>
+
+    <div class="text-start mb-4">
+      <h6 class="fw-bold mb-2">Items Ordered</h6>
+      {% for item in order.items.all %}
+      <div class="d-flex justify-content-between py-2 border-bottom border-cb small">
+        <span><strong>{{ item.quantity }}× {{ item.product_name }}</strong> {% if item.size %}({{ item.size|title }}){% endif %} {% if item.add_ons_summary %}<br><span class="text-cb-muted">{{ item.add_ons_summary }}</span>{% endif %}</span>
+        <strong>{{ CURRENCY }}{{ item.line_total|floatformat:2 }}</strong>
+      </div>
+      {% endfor %}
+      {% if order.discount_amount > 0 %}
+      <div class="d-flex justify-content-between py-2 text-success small"><span>Discount ({{ order.coupon_code }})</span><strong>− {{ CURRENCY }}{{ order.discount_amount|floatformat:2 }}</strong></div>
+      {% endif %}
+      <div class="d-flex justify-content-between py-2 small"><span>Delivery Fee</span><strong>{% if order.delivery_fee == 0 %}FREE{% else %}{{ CURRENCY }}{{ order.delivery_fee|floatformat:2 }}{% endif %}</strong></div>
+      <div class="d-flex justify-content-between pt-2 border-top border-cb fs-5 fw-bold">
+        <span>Total Amount</span>
+        <span class="text-orange">{{ CURRENCY }}{{ order.total_amount|floatformat:2 }}</span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{% url 'orders:track_detail' order.order_number %}" class="btn btn-cb-primary btn-lg">
+        <i class="fa-solid fa-location-crosshairs me-2"></i>Track My Order
+      </a>
+      <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-outline btn-lg">Continue Browsing</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

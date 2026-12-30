@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <span class="section-eyebrow">Saved Favorites</span>
+  <h1 class="section-title mb-4">My Wishlist</h1>
+  {% if wishlist_items %}
+  <div class="row g-3 g-md-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+    {% for w in wishlist_items %}
+    <div class="col">{% include 'includes/product_card.html' with product=w.product %}</div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card-cb p-5 text-center">
+    <div class="empty-state-icon mx-auto"><i class="fa-regular fa-heart"></i></div>
+    <h4>Your wishlist is empty</h4>
+    <p class="text-cb-muted mb-3">Tap the heart icon on any chai or burger to save it for later.</p>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-primary">Browse Menu</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+

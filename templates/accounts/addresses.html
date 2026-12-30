@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Saved Addresses — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><span class="section-eyebrow">Quick Checkout</span><h1 class="section-title mb-0">Saved Addresses</h1></div>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-cb-outline btn-sm">Back to Profile</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="row g-3">
+        {% for addr in addresses %}
+        <div class="col-md-6">
+          <div class="card-cb p-3 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-cream text-espresso"><i class="fa-solid fa-location-dot text-orange me-1"></i>{{ addr.get_label_display }}</span>
+              {% if addr.is_default %}<span class="badge bg-success-subtle text-success">Default</span>{% endif %}
+            </div>
+            <strong>{{ addr.full_name }}</strong>
+            <p class="small text-cb-muted mb-1">{{ addr.format_one_line }}</p>
+            <p class="small mb-3 flex-grow-1"><i class="fa-solid fa-phone me-1"></i>{{ addr.phone }}</p>
+            <div class="d-flex gap-2">
+              <a href="{% url 'accounts:address_edit' addr.pk %}" class="btn btn-cb-outline btn-sm">Edit</a>
+              <form method="post" action="{% url 'accounts:address_delete' addr.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="card-cb p-4 text-cb-muted">No saved addresses yet. Add one on the right for faster checkout!</div></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-cb p-4">
+        <h5 class="mb-3">Add New Address</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-2">
+            <div class="col-6">{{ form.label.label_tag }}{{ form.label }}</div>
+            <div class="col-6">{{ form.phone.label_tag }}{{ form.phone }}</div>
+            <div class="col-12">{{ form.full_name.label_tag }}{{ form.full_name }}</div>
+            <div class="col-12">{{ form.street_address.label_tag }}{{ form.street_address }}</div>
+            <div class="col-12">{{ form.landmark.label_tag }}{{ form.landmark }}</div>
+            <div class="col-6">{{ form.city.label_tag }}{{ form.city }}</div>
+            <div class="col-6">{{ form.pincode.label_tag }}{{ form.pincode }}</div>
+            <div class="col-12 mt-2"><div class="form-check">{{ form.is_default }} <label class="form-check-label small" for="{{ form.is_default.id_for_label }}">Set as default address</label></div></div>
+          </div>
+          <button type="submit" class="btn btn-cb-primary w-100 mt-3">Save Address</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

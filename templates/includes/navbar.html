@@ -1,0 +1,83 @@
+<nav class="navbar navbar-expand-lg sticky-top cb-navbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+      <span class="brand-mark"><i class="fa-solid fa-mug-hot"></i></span>
+      <span class="d-flex flex-column lh-1">
+        <span class="brand-font fw-800 fs-5 text-espresso">CHAI <span class="text-orange">&amp;</span> BUNS</span>
+        <small class="text-cb-muted" style="font-size:0.65rem; font-weight:600; letter-spacing:0.06em;">TEA &bull; SNACKS &bull; BURGERS</small>
+      </span>
+    </a>
+
+    <div class="d-flex align-items-center gap-2 d-lg-none">
+      <a href="{% url 'cart:detail' %}" class="cart-pill py-1 px-2" aria-label="Shopping Cart">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="cart-badge js-cart-count">{{ cart_count }}</span>
+      </a>
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.app_name == 'menu' %}active{% endif %}" href="{% url 'menu:menu_list' %}">Menu</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'menu:menu_list' %}?category=combos">Combos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'track' in request.path %}active{% endif %}" href="{% url 'orders:track_lookup' %}">Track Order</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">Contact</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 flex-wrap">
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:wishlist' %}" class="btn btn-cb-outline btn-sm py-2 px-3" title="Wishlist">
+            <i class="fa-regular fa-heart text-danger"></i>
+            <span class="ms-1 small fw-bold js-wishlist-count">{{ wishlist_count }}</span>
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-cb-outline btn-sm py-2 px-3 dropdown-toggle" data-bs-toggle="dropdown" type="button">
+              <i class="fa-regular fa-user me-1"></i>{{ user.first_name|default:user.username }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+              <li><a class="dropdown-item py-2" href="{% url 'accounts:profile' %}"><i class="fa-solid fa-id-card me-2 text-orange"></i>My Profile</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'accounts:my_orders' %}"><i class="fa-solid fa-box me-2 text-orange"></i>My Orders</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'accounts:addresses' %}"><i class="fa-solid fa-location-dot me-2 text-orange"></i>Saved Addresses</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'accounts:wishlist' %}"><i class="fa-solid fa-heart me-2 text-danger"></i>Wishlist</a></li>
+              {% if user.is_staff %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2 fw-bold text-orange" href="{% url 'dashboard:overview' %}"><i class="fa-solid fa-chart-line me-2"></i>Admin Dashboard</a></li>
+              <li><a class="dropdown-item py-2" href="{% url 'admin:index' %}"><i class="fa-solid fa-screwdriver-wrench me-2"></i>Django Admin</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-cb-outline btn-sm py-2 px-3">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-cb-primary btn-sm py-2 px-3">Sign Up</a>
+        {% endif %}
+
+        <a href="{% url 'cart:detail' %}" class="cart-pill d-none d-lg-inline-flex">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>Cart</span>
+          <span class="cart-badge js-cart-count">{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+

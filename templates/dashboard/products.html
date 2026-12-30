@@ -1,0 +1,58 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h2 class="fw-bold mb-0">Products ({{ products.count }})</h2>
+  <a href="{% url 'dashboard:product_add' %}" class="btn btn-cb-primary"><i class="fa-solid fa-plus me-1"></i>Add Product</a>
+</div>
+<form method="get" class="mb-3" style="max-width:360px;">
+  <div class="input-group">
+    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search product or category...">
+    <button class="btn btn-cb-dark" type="submit">Search</button>
+  </div>
+</form>
+<div class="card-cb overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th class="ps-3">Product</th><th>Category</th><th>Type</th><th>Price</th><th>Bestseller</th><th>Available</th><th class="pe-3 text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="ps-3">
+            <div class="d-flex align-items-center gap-2">
+              {% if p.image %}<img src="{{ p.image.url }}" alt="" class="rounded-2 object-fit-cover" style="width:42px;height:42px;">{% endif %}
+              <strong>{{ p.name }}</strong>
+            </div>
+          </td>
+          <td>{{ p.category.name }}</td>
+          <td><span class="food-dot {{ p.food_type }}"></span></td>
+          <td><strong>{{ CURRENCY }}{{ p.effective_price|floatformat:0 }}</strong>{% if p.has_discount %} <del class="text-muted">{{ CURRENCY }}{{ p.price|floatformat:0 }}</del>{% endif %}</td>
+          <td>
+            <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_bestseller' %}">
+              {% csrf_token %}
+              <button class="btn btn-sm {% if p.is_bestseller %}btn-warning{% else %}btn-outline-secondary{% endif %} rounded-pill py-0 px-2">{% if p.is_bestseller %}Yes{% else %}No{% endif %}</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_available' %}">
+              {% csrf_token %}
+              <button class="btn btn-sm {% if p.is_available %}btn-success{% else %}btn-danger{% endif %} rounded-pill py-0 px-2">{% if p.is_available %}In Stock{% else %}Sold Out{% endif %}</button>
+            </form>
+          </td>
+          <td class="pe-3 text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{% url 'dashboard:product_edit' p.pk %}" class="btn btn-sm btn-cb-outline py-0 px-2">Edit</a>
+              <form method="post" action="{% url 'dashboard:product_delete' p.pk %}" onsubmit="return confirm('Delete {{ p.name }}?');">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">Del</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+

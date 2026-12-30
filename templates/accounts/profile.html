@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="card-cb p-3">
+        <div class="text-center mb-3 pb-3 border-bottom border-cb">
+          <div class="empty-state-icon mx-auto mb-2" style="width:68px;height:68px;font-size:1.6rem;"><i class="fa-solid fa-user"></i></div>
+          <h6 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h6>
+          <small class="text-cb-muted">{{ user.email }}</small>
+        </div>
+        <div class="d-grid gap-2">
+          <a href="{% url 'accounts:profile' %}" class="btn btn-cb-dark btn-sm text-start"><i class="fa-solid fa-id-card me-2"></i>Profile Settings</a>
+          <a href="{% url 'accounts:my_orders' %}" class="btn btn-cb-outline btn-sm text-start"><i class="fa-solid fa-box me-2"></i>My Orders</a>
+          <a href="{% url 'accounts:addresses' %}" class="btn btn-cb-outline btn-sm text-start"><i class="fa-solid fa-location-dot me-2"></i>Saved Addresses</a>
+          <a href="{% url 'accounts:wishlist' %}" class="btn btn-cb-outline btn-sm text-start"><i class="fa-solid fa-heart me-2 text-danger"></i>Wishlist</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <div class="card-cb p-4 mb-4">
+        <h4 class="mb-3">Profile Information</h4>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">{{ user_form.first_name.label_tag }}{{ user_form.first_name }}</div>
+            <div class="col-md-6">{{ user_form.last_name.label_tag }}{{ user_form.last_name }}</div>
+            <div class="col-md-6">{{ user_form.email.label_tag }}{{ user_form.email }}</div>
+            <div class="col-md-6">{{ profile_form.phone.label_tag }}{{ profile_form.phone }}</div>
+            <div class="col-md-6">{{ profile_form.date_of_birth.label_tag }}{{ profile_form.date_of_birth }}</div>
+            <div class="col-md-6">{{ profile_form.avatar.label_tag }}{{ profile_form.avatar }}</div>
+            <div class="col-12">{{ profile_form.favorite_order_note.label_tag }}{{ profile_form.favorite_order_note }}</div>
+          </div>
+          <button type="submit" class="btn btn-cb-primary mt-4">Save Changes</button>
+        </form>
+      </div>
+
+      <div class="card-cb p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Recent Orders</h5>
+          <a href="{% url 'accounts:my_orders' %}" class="small text-orange fw-bold">View All</a>
+        </div>
+        {% for o in recent_orders %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-cb small">
+          <div>
+            <strong>{{ o.order_number }}</strong>
+            <span class="text-cb-muted ms-2">{{ o.created_at|date:"d M Y" }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-cream text-espresso">{{ o.get_status_display }}</span>
+            <strong>{{ CURRENCY }}{{ o.total_amount|floatformat:0 }}</strong>
+            <a href="{% url 'orders:track_detail' o.order_number %}" class="btn btn-sm btn-cb-outline py-0 px-2">Track</a>
+          </div>
+        </div>
+        {% empty %}
+        <p class="small text-cb-muted mb-0">No orders yet. <a href="{% url 'menu:menu_list' %}" class="text-orange fw-bold">Order your first chai!</a></p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

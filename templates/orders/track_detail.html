@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Tracking {{ order.order_number }} — {{ STORE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card-cb p-4 p-md-5 mx-auto" style="max-width:860px;">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <span class="section-eyebrow">Live Order Status</span>
+        <h2 class="fw-bold mb-1">{{ order.order_number }}</h2>
+        <div class="small text-cb-muted">Placed on {{ order.created_at|date:"d M Y, h:i A" }} &bull; {{ order.get_fulfillment_type_display }}</div>
+      </div>
+      <div class="text-end">
+        <span id="live-status-badge" class="badge {% if order.status == 'cancelled' %}bg-danger{% elif order.status == 'completed' %}bg-success{% else %}bg-warning text-dark{% endif %} rounded-pill fs-6 px-3 py-2">
+          {{ order.get_status_display }}
+        </span>
+        <div>
+          <button type="button" id="btn-refresh-status" class="btn btn-sm btn-link text-orange p-0 mt-1" data-url="{% url 'orders:status_api' order.order_number %}">
+            <i class="fa-solid fa-rotate me-1"></i>Refresh Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {% if order.status == 'cancelled' %}
+    <div class="alert alert-danger rounded-3 my-4">
+      <i class="fa-solid fa-circle-xmark me-2"></i>This order was cancelled. If you paid online, please contact our café for help.
+    </div>
+    {% else %}
+    <div class="tracking-timeline">
+      {% for step in steps %}
+      <div class="tracking-step {% if forloop.counter0 < current_step %}done{% elif forloop.counter0 == current_step %}current{% endif %}">
+        <div class="tracking-circle"><i class="fa-solid {{ step.icon }}"></i></div>
+        <div>
+          <div class="step-label">{{ step.label }}</div>
+          {% if step.time %}<div class="small text-cb-muted" style="font-size:0.72rem;">{{ step.time|date:"h:i A" }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <hr class="border-cb my-4">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h6 class="fw-bold mb-2">Delivery Details</h6>
+        <p class="small mb-1"><strong>{{ order.full_name }}</strong> ({{ order.phone }})</p>
+        <p class="small text-cb-muted mb-1">{{ order.address }}</p>
+        {% if order.landmark %}<p class="small text-cb-muted mb-1">Landmark: {{ order.landmark }}</p>{% endif %}
+        <p class="small mb-0">Payment: <strong>{{ order.get_payment_method_display }}</strong> ({{ order.get_payment_status_display }})</p>
+      </div>
+      <div class="col-md-6">
+        <h6 class="fw-bold mb-2">Order Items</h6>
+        {% for item in order.items.all %}
+        <div class="d-flex justify-content-between small py-1">
+          <span>{{ item.quantity }}× {{ item.product_name }}</span>
+          <strong>{{ CURRENCY }}{{ item.line_total|floatformat:2 }}</strong>
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-between fw-bold pt-2 mt-2 border-top border-cb">
+          <span>Total</span>
+          <span class="text-orange">{{ CURRENCY }}{{ order.total_amount|floatformat:2 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const refreshBtn = document.getElementById('btn-refresh-status');
+if (refreshBtn) {
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    try {
+      const res = await fetch(refreshBtn.dataset.url);
+      const data = await res.json();
+      if (data.ok) {
+        const badge = document.getElementById('live-status-badge');
+        if (badge.textContent.trim() !== data.status_display) {
+          window.location.reload();
+        } else {
+          CB.showToast(`Current status: ${data.status_display}`);
+        }
+      }
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  });
+}
+</script>
+{% endblock %}
+

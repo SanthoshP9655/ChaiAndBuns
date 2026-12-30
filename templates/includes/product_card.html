@@ -1,0 +1,80 @@
+<div class="product-card">
+  <div class="product-img-wrap">
+    <a href="{{ product.get_absolute_url }}" class="d-block h-100">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+        <div class="product-placeholder">
+          <i class="fa-solid {% if product.category.slug == 'tea' or product.category.slug == 'coffee' %}fa-mug-hot{% else %}fa-burger{% endif %}"></i>
+        </div>
+      {% endif %}
+    </a>
+
+    <div class="product-badge-top">
+      {% if product.is_bestseller %}
+      <span class="badge-bestseller"><i class="fa-solid fa-fire me-1"></i>Bestseller</span>
+      {% endif %}
+      {% if product.has_discount %}
+      <span class="badge-offer">{{ product.discount_percent }}% OFF</span>
+      {% endif %}
+      {% if not product.is_available %}
+      <span class="badge bg-dark rounded-pill">Sold Out</span>
+      {% endif %}
+    </div>
+
+    <button type="button"
+            class="btn-wishlist js-toggle-wishlist {% if product.id in wishlist_product_ids %}active{% endif %}"
+            data-url="{% url 'menu:toggle_wishlist' product.id %}"
+            data-login-url="{% url 'accounts:login' %}"
+            aria-label="Save {{ product.name }} to wishlist">
+      <i class="{% if product.id in wishlist_product_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+    </button>
+  </div>
+
+  <div class="product-card-body">
+    <div class="d-flex align-items-center justify-content-between mb-1">
+      <div class="d-flex align-items-center gap-2">
+        <span class="food-dot {{ product.food_type }}" title="{{ product.get_food_type_display }}"></span>
+        <span class="small text-cb-muted fw-semibold">{{ product.category.name }}</span>
+      </div>
+      {% if product.avg_rating %}
+        <span class="badge bg-cream text-espresso small fw-bold"><i class="fa-solid fa-star text-warning me-1"></i>{{ product.avg_rating|floatformat:1 }}</span>
+      {% endif %}
+    </div>
+
+    <h6 class="mb-1 fw-bold">
+      <a href="{{ product.get_absolute_url }}" class="hover-orange">{{ product.name }}</a>
+    </h6>
+    <p class="small text-cb-muted mb-3 flex-grow-1">{{ product.short_description|default:product.description|truncatewords:13 }}</p>
+
+    <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-cb">
+      <div>
+        <span class="price-now">{{ CURRENCY }}{{ product.effective_price|floatformat:0 }}</span>
+        {% if product.has_discount %}
+        <span class="price-old">{{ CURRENCY }}{{ product.price|floatformat:0 }}</span>
+        {% endif %}
+      </div>
+
+      {% if product.is_available %}
+      <div class="d-flex gap-1">
+        <button type="button"
+                class="btn btn-cb-outline btn-sm px-2 py-1 js-quick-view"
+                data-url="{% url 'menu:quick_view' product.slug %}"
+                title="Customize / Details">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+        <button type="button"
+                class="btn btn-cb-primary btn-sm px-3 py-1 js-add-to-cart"
+                data-url="{% url 'cart:add' %}"
+                data-product-id="{{ product.id }}"
+                data-size="regular">
+          <i class="fa-solid fa-plus me-1"></i>Add
+        </button>
+      </div>
+      {% else %}
+      <span class="small text-muted fw-semibold">Unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+

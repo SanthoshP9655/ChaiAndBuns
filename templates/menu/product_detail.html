@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — {{ STORE_NAME }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatewords:24 }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <nav aria-label="breadcrumb" class="mb-4 small">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'menu:menu_list' %}">Menu</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'menu:menu_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="card-cb p-3 p-md-4 mb-5">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="rounded-4 overflow-hidden bg-cream shadow-cb" style="height:380px;">
+          {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-100 h-100 object-fit-cover">
+          {% else %}
+          <div class="product-placeholder"><i class="fa-solid fa-mug-hot fa-2x"></i></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+          <span class="food-dot {{ product.food_type }}"></span>
+          <span class="badge bg-cream text-espresso rounded-pill">{{ product.category.name }}</span>
+          <span class="badge bg-light text-dark border rounded-pill">{{ product.get_food_type_display }}</span>
+          {% if product.is_bestseller %}<span class="badge-bestseller"><i class="fa-solid fa-fire me-1"></i>Bestseller</span>{% endif %}
+          {% if product.is_available %}
+          <span class="badge bg-success-subtle text-success rounded-pill">Available Now</span>
+          {% else %}
+          <span class="badge bg-danger-subtle text-danger rounded-pill">Currently Unavailable</span>
+          {% endif %}
+        </div>
+
+        <h1 class="h2 fw-bold mb-2">{{ product.name }}</h1>
+        {% if product.review_count %}
+        <div class="mb-2 small">
+          <span class="text-warning"><i class="fa-solid fa-star"></i> <strong>{{ product.average_rating }}</strong></span>
+          <span class="text-cb-muted ms-1">({{ product.review_count }} review{{ product.review_count|pluralize }})</span>
+          <span class="mx-2 opacity-50">|</span>
+          <span class="text-cb-muted"><i class="fa-regular fa-clock me-1"></i>Prep time: ~{{ product.prep_time_minutes }} min</span>
+        </div>
+        {% endif %}
+
+        <div class="my-3">
+          <span class="fs-3 fw-800 brand-font">{{ CURRENCY }}{{ product.effective_price|floatformat:0 }}</span>
+          {% if product.has_discount %}
+          <span class="price-old fs-5">{{ CURRENCY }}{{ product.price|floatformat:0 }}</span>
+          <span class="badge-offer ms-2">{{ product.discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+
+        <p class="text-cb-muted mb-4">{{ product.description|default:product.short_description }}</p>
+
+        {% if product.is_available %}
+        <form method="post" action="{% url 'cart:add' %}" class="js-custom-cart-form" data-base-price="{{ product.effective_price }}">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+
+          {% if size_options %}
+          <div class="mb-4">
+            <label class="form-label fw-bold">Select Size</label>
+            <div class="d-flex flex-wrap gap-2">
+              {% for opt in size_options %}
+              <label class="btn btn-cb-outline d-flex align-items-center gap-2 py-2 px-3">
+                <input type="radio" class="form-check-input m-0" name="size" value="{{ opt.code }}" data-extra="{{ opt.extra }}" {% if forloop.first %}checked{% endif %}>
+                <span>{{ opt.label }}{% if opt.extra > 0 %} <strong class="text-orange">+{{ CURRENCY }}{{ opt.extra|floatformat:0 }}</strong>{% endif %}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if add_ons %}
+          <div class="mb-4">
+            <label class="form-label fw-bold">Customize with Add-ons</label>
+            <div class="row g-2">
+              {% for addon in add_ons %}
+              <div class="col-sm-6">
+                <label class="d-flex align-items-center justify-content-between border border-cb rounded-3 p-2 bg-white" style="cursor:pointer;">
+                  <span>
+                    <input type="checkbox" class="form-check-input me-2" name="add_ons" value="{{ addon.id }}" data-price="{{ addon.price }}">
+                    {{ addon.name }}
+                  </span>
+                  <span class="fw-bold text-orange small">+{{ CURRENCY }}{{ addon.price|floatformat:0 }}</span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Special Instructions</label>
+            <input type="text" name="special_instructions" class="form-control" placeholder="e.g., Less sugar, extra hot, no onions...">
+          </div>
+
+          <div class="d-flex align-items-center flex-wrap gap-3">
+            <div class="qty-control py-1 px-2">
+              <button type="button" class="js-qty-btn" data-dir="down">−</button>
+              <input type="text" name="quantity" value="1" class="js-qty-input" readonly>
+              <button type="button" class="js-qty-btn" data-dir="up">+</button>
+            </div>
+            <button type="submit" class="btn btn-cb-primary btn-lg flex-grow-1">
+              <i class="fa-solid fa-bag-shopping me-2"></i>Add to Cart &bull; {{ CURRENCY }}<span class="js-calculated-price">{{ product.effective_price|floatformat:0 }}</span>
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <div class="alert alert-secondary">Sorry, this item is temporarily out of stock.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-7">
+      <h3 class="mb-3">Customer Reviews ({{ reviews.count }})</h3>
+      {% for rev in reviews %}
+      <div class="review-card mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong>{{ rev.user.get_full_name|default:rev.user.username }}</strong>
+          <small class="text-cb-muted">{{ rev.created_at|date:"d M Y" }}</small>
+        </div>
+        <div class="text-warning small mb-2">
+          {% for i in "12345" %}
+          <i class="fa-{% if forloop.counter <= rev.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+          {% endfor %}
+        </div>
+        <p class="mb-0 small">{{ rev.comment }}</p>
+      </div>
+      {% empty %}
+      <div class="card-cb p-4 text-cb-muted">No reviews yet. Be the first to taste and rate {{ product.name }}!</div>
+      {% endfor %}
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-cb p-4">
+        <h5 class="mb-3">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h5>
+        {% if user.is_authenticated %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Rating</label>
+            <select name="rating" class="form-select">
+              <option value="5" {% if user_review.rating == 5 %}selected{% endif %}>5 ★ — Loved it!</option>
+              <option value="4" {% if user_review.rating == 4 %}selected{% endif %}>4 ★ — Really good</option>
+              <option value="3" {% if user_review.rating == 3 %}selected{% endif %}>3 ★ — Good</option>
+              <option value="2" {% if user_review.rating == 2 %}selected{% endif %}>2 ★ — Could be better</option>
+              <option value="1" {% if user_review.rating == 1 %}selected{% endif %}>1 ★ — Not great</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Review</label>
+            <textarea name="comment" class="form-control" rows="3" required placeholder="Tell others how it tasted!">{{ user_review.comment|default:'' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-cb-primary w-100">Submit Review</button>
+        </form>
+        {% else %}
+        <p class="small text-cb-muted">Please log in to leave a rating and review.</p>
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-cb-outline w-100">Login to Review</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Items -->
+  {% if related_products %}
+  <h3 class="mb-3">More from {{ product.category.name }}</h3>
+  <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+    {% for rel in related_products %}
+    <div class="col">{% include 'includes/product_card.html' with product=rel %}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+

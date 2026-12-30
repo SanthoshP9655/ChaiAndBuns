@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found — {{ STORE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center my-4">
+  <div class="empty-state-icon"><i class="fa-solid fa-mug-saucer"></i></div>
+  <h1 class="display-3 fw-bold text-orange">404</h1>
+  <h3 class="mb-2">Oops! This cup spilled over.</h3>
+  <p class="text-cb-muted mb-4 mx-auto" style="max-width:460px;">The page you're looking for doesn't exist or may have moved. Let's get you back to something warm and delicious.</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap">
+    <a href="{% url 'core:home' %}" class="btn btn-cb-primary">Go Home</a>
+    <a href="{% url 'menu:menu_list' %}" class="btn btn-cb-outline">Explore Menu</a>
+  </div>
+</div>
+{% endblock %}
+
